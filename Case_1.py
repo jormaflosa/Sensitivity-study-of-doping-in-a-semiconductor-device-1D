@@ -15,8 +15,9 @@ def nd(x,delta):
         n = 2e3-4.98e5*(2*(p**3)-3*(p**2))
     elif 0.15 < x < 0.45:
         n = 2e3
+    else:
+        n=0
     return (1+delta)*n
-
 
 def mu(x,delta):
     mu=0.0088*(1+((14.2273)/(1+((nd(x,delta))/143200))))
@@ -28,6 +29,14 @@ def D(x,delta):
     e=0.1602
     D=(mu(x,delta)*k*T)/e
     return D
+
+def wp(x_i,h,delta):
+    w=(2*D(x_i,delta)*D(x_i+h,delta))/(D(x_i,delta)+D(x_i+h,delta))
+    return w
+
+def wn(x_i,h,delta):
+    w=(2*D(x_i-h,delta)*D(x_i,delta))/(D(x_i-h,delta)+D(x_i,delta))
+    return w
 
 def n_i(x,delta):
     n_i=nd(x,0)
@@ -102,13 +111,13 @@ def B(l,n,s,h,delta):
         j=1
         while j<=n-1:
             if j==i:
-                A.append(((h**2)/l)+(h*b-h*c)+D(x_i,delta)+D(x_i,delta))
+                A.append(((h**2)/l)+(h*b-h*c)+wp(x_i,h,delta)+wn(x_i,h,delta))
             elif j==i+1:
-                A.append(h*a-D(x_i,delta))
+                A.append(h*a-wp(x_i,h,delta))
             elif j>i+1:
                 A.append(0)
             elif j==i-1:
-                A.append(-h*d-D(x_i,delta))
+                A.append(-h*d-wn(x_i,h,delta))
             elif j<i-1:
                 A.append(0)
             j=j+1
@@ -133,9 +142,9 @@ def r2(t,h,l,n,m,u_0,u_1,s,delta):
         d=mu(x_i-h/2,delta)*((qmen(h,s,i+1)/2)+((abs(qmen(h,s,i+1)))/2))
         a=mu(x_i+h/2,delta)*((qmas(h,s,i+1)/2)-((abs(qmas(h,s,i+1)))/2))
         if i==0:
-            r[i]=(h**2)*(f(x_i,t)+m[i]*((1)/l))+(u_0*((h*d)+D(x_i,delta)))
+            r[i]=(h**2)*(f(x_i,t)+m[i]*((1)/l))+(u_0*((h*d)+wn(x_i,h,delta)))
         elif i==n-2:
-            r[i]=(h**2)*(f(x_i,t)+m[i]*((1)/l))+u_1*(D(x_i,delta)-h*a)
+            r[i]=(h**2)*(f(x_i,t)+m[i]*((1)/l))+u_1*(wp(x_i,h,delta)-h*a)
         else:
             r[i]=(h**2)*(f(x_i,t)+m[i]*((1)/l))
         i=i+1
@@ -152,6 +161,7 @@ def DD(p,n,u_0,u_1):
         A[i,0]=p[i-1,0]
         i=i+1
     return(A)
+
 
 #Parametros
 #delta=[-0.1,0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1]

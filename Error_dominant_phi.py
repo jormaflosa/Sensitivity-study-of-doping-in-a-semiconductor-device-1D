@@ -27,8 +27,8 @@ def n_i(x):
 
 def f(x,t):
     z =(2*x-t)/(2*np.sqrt(3))
-    f=-sech(z)**2*(1/(15*np.sqrt(2))-(1/(5*np.sqrt(2)))*np.tanh(z)**2)+sech(z)*(D(x)/(3*np.sqrt(5))-(2*D(x)/(3*np.sqrt(5)))*np.tanh(z)**2-(1/(2*np.sqrt(15)))*np.tanh(z))
-    return -f
+    f=sech(z)**2*(1/(15*np.sqrt(2))-(1/(5*np.sqrt(2)))*np.tanh(z)**2)+sech(z)*(D(x)/(3*np.sqrt(5))-(2*D(x)/(3*np.sqrt(5)))*np.tanh(z)**2+(1/(2*np.sqrt(15)))*np.tanh(z))
+    return f
 
 def g(x,t):
     z = (2*x - t)/(2*np.sqrt(3))
@@ -144,6 +144,7 @@ while a<14:
     h=(2*np.pi)/n
     x_nodos=np.linspace(0, 2*np.pi, n+1)
     x = np.linspace(0, 2*np.pi, 500)
+    
     Tf=1
     l=(h)/(2)
     k=int(Tf/l)
@@ -167,18 +168,17 @@ while a<14:
     sum=0
     dem=0
     while i<=n:
-        U=(s[i]-u(x_nodos[i],tiempos[k]))**2
+        U=(w[i]-Q(x_nodos[i],tiempos[k]))**2
         sum=sum+U
-        R=u(x_nodos[i],tiempos[k])**2
+        R=Q(x_nodos[i],tiempos[k])**2
         dem=dem+R
         i=i+1  
-    E.append(float(np.sqrt(sum/dem))) 
-    print(E)
+    E.append(float(np.sqrt(sum.item()/dem.item())))
     a=a+1
-
+print(E)
 plt.plot(z, E)
 
-plt.xlabel("n")
+plt.xlabel("nodos phi")
 plt.ylabel("Error relativo")
 plt.title("Error relativo medio")
 plt.legend()

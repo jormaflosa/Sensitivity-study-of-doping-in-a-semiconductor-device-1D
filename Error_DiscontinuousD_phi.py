@@ -13,9 +13,9 @@ def Q(x, t):
 
 def D(x):
     if x<0.5:
-        D=0.025
+        D=0.026
     elif x==0.5:
-        D=(2*0.025*0.1)/(0.025+0.5)
+        D=(2*0.026*0.1)/(0.026+0.1)
     else:
         D=0.1
     return D
@@ -128,6 +128,7 @@ def DD(p,n,u_0,u_1):
         i=i+1
     return(A)
 
+
 z=[25,50,75,100,125,150,175,200,225,250,275,300,325,350]
 
 E=[]
@@ -138,11 +139,11 @@ for a in z:
     x_nodos=np.linspace(0, 1, n+1)
     x = np.linspace(0, 1, 500)
 
-    Tf=1
-    l=(h**2)/(2*0.1)
-    k=int(Tf/l)
-    j=1
-    tiempos = [j*l for j in range(k+1)]
+    Tf = 1
+    dt_max = h**2/(2*0.1)
+    k = int(np.ceil(Tf/dt_max))
+    l = Tf/k
+    tiempos = np.linspace(0,Tf,k+1)
     p=np.linalg.solve(N(n),r1(0,h,n,0,0,0))
     s=DD(p,n,0,0)
     e=np.linalg.solve(B(l,n,s,h),r2(tiempos[1],h,l,n,0))

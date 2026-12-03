@@ -13,9 +13,9 @@ def Q(x, t):
 
 def D(x):
     if x<0.5:
-        D=0.025
+        D=0.026
     elif x==0.5:
-        D=(2*0.025*0.1)/(0.025+0.5)
+        D=(2*0.026*0.1)/(0.026+0.1)
     else:
         D=0.1
     return D
@@ -128,60 +128,54 @@ def DD(p,n,u_0,u_1):
         i=i+1
     return(A)
 
-n=int(input("Número de divisiones: "))
-print(f"El número de nodos es: {n+1}")
-h=1/n
-x_nodos=np.linspace(0, 1, n+1)
-x = np.linspace(0, 1, 500)
 
-Tf=1
-l=(h**2)/(2*0.1)
-k=int(Tf/l)
-j=1
-tiempos = [j*l for j in range(k+1)]
-p=np.linalg.solve(N(n),r1(0,h,n,0,0,0))
-s=DD(p,n,0,0)
-e=np.linalg.solve(B(l,n,s,h),r2(tiempos[1],h,l,n,0))
-w=DD(e,n,0,0)
+z=[25,50,75,100,125,150,175,200,225,250,275,300,325,350]
 
+E=[]
+for a in z:
+    print(a)
+    n=a
+    h=1/n
+    x_nodos=np.linspace(0, 1, n+1)
+    x = np.linspace(0, 1, 500)
 
-fig, axs = plt.subplots(1, 2, figsize=(12, 5))
+    Tf = 1
+    dt_max = h**2/(2*0.1)
+    k = int(np.ceil(Tf/dt_max))
+    l = Tf/k
+    tiempos = np.linspace(0,Tf,k+1)
+    p=np.linalg.solve(N(n),r1(0,h,n,0,0,0))
+    s=DD(p,n,0,0)
+    e=np.linalg.solve(B(l,n,s,h),r2(tiempos[1],h,l,n,0))
+    w=DD(e,n,0,0)
 
-
-axs[0].plot(x_nodos, n_i(x_nodos), color='red')
-axs[1].plot(x_nodos,s, color='blue')
-
-j=1
-while j<np.size(tiempos)-1:
+    j=1
+    while j<np.size(tiempos)-1:
+        p=np.linalg.solve(N(n),r1(tiempos[j],h,n,0,0,e))
+        s=DD(p,n,0,0)
+        e=np.linalg.solve(B(l,n,s,h),r2(tiempos[j+1],h,l,n,e))
+        w=DD(e,n,0,0)
+        j=j+1
     p=np.linalg.solve(N(n),r1(tiempos[j],h,n,0,0,e))
     s=DD(p,n,0,0)
-    e=np.linalg.solve(B(l,n,s,h),r2(tiempos[j+1],h,l,n,e))
-    w=DD(e,n,0,0)
-    if j==int((np.size(tiempos)/2)):
-        axs[0].plot(x_nodos, w, color='red', label=f"Solución númerica de etha en t={tiempos[j]}")
-        axs[1].plot(x_nodos,s, color='blue', label=f"Solución númerica de phi en t={tiempos[j]}")
-    j=j+1
-p=np.linalg.solve(N(n),r1(tiempos[j],h,n,0,0,e))
-s=DD(p,n,0,0)
-axs[0].plot(x_nodos, w, color='red', label=f"Solución númerica de etha en t={tiempos[j-1]}")
-axs[1].plot(x_nodos,s, color='blue', label=f"Solución númerica de phi en t={tiempos[j-1]}")
-axs[0].plot(x, Q(x, tiempos[j]), color='purple' , linestyle='--')
-axs[1].plot(x, u(x, tiempos[j]),color='black' , linestyle='--')
+    i=0
+    sum=0
+    dem=0
+    while i<=n:
+        U=(w[i]-Q(x_nodos[i],tiempos[k]))**2
+        sum=sum+U
+        R=Q(x_nodos[i],tiempos[k])**2
+        dem=dem+R
+        i=i+1
+    E.append(float(np.sqrt(sum.item()/dem.item())))
 
-axs[0].plot(x, Q(x, tiempos[int((np.size(tiempos)/2))+1]), color='purple' , linestyle='--')
-axs[1].plot(x, u(x, tiempos[int((np.size(tiempos)/2))]),color='black' , linestyle='--')
-axs[0].plot(x, Q(x, tiempos[0]), color='purple' , linestyle='--')
-axs[1].plot(x, u(x, tiempos[0]),color='black' , linestyle='--')
 
-axs[1].set_title('Solución $\Phi$')
-axs[1].set_xlabel('x')
-axs[1].set_ylabel('$\phi$')
-axs[1].grid(True)
 
-axs[0].set_title('Solución $\eta$')
-axs[0].set_xlabel('x')
-axs[0].set_ylabel('$eta$')
-axs[0].grid(True)
+plt.plot(z, E)
 
-plt.tight_layout()
+plt.xlabel("eta número de nodos")
+plt.ylabel("Error relativo")
+plt.title("Error relativo medio")
+plt.legend()
+plt.grid(True)
 plt.show()
